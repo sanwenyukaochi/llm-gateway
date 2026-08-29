@@ -7,5 +7,7 @@ import lombok.Data;
 public class ChatRequest {
     private String conversationId;  // optional, if not provided create new
     @NotBlank
+    private String model;
+    @NotBlank
     private String message;
 }
