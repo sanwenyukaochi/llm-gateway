@@ -30,7 +30,7 @@ public class LlmGatewayService {
     @Retry(name = "llm-gateway")
     @RateLimiter(name = "llm-gateway", fallbackMethod = "rateLimitFallback")
     public Mono<GenerateResponse> generateText(GenerateRequest request) {
-        LlmProvider provider = providerFactory.getProvider();
+        LlmProvider provider = providerFactory.getProvider(request.getModel());
         Map<String, Object> options = new HashMap<>();
         options.put("maxTokens", request.getMaxTokens());
         options.put("temperature", request.getTemperature());
@@ -42,7 +42,7 @@ public class LlmGatewayService {
     @Retry(name = "llm-gateway")
     @RateLimiter(name = "llm-gateway")
     public Mono<ChatResponse> chat(ChatRequest request) {
-        LlmProvider provider = providerFactory.getProvider();
+        LlmProvider provider = providerFactory.getProvider(request.getModel());
         String convId = request.getConversationId();
 
         Mono<String> convIdMono = (convId == null || convId.isBlank())
