@@ -1,6 +1,6 @@
 package com.gateway.llm.provider;
 
-
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -8,8 +8,6 @@ import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.util.Map;
 
 @Slf4j
 @Component
@@ -22,11 +20,12 @@ public class AzureOpenAiProvider implements LlmProvider {
     private final String apiVersion;
     private final JsonMapper mapper = new JsonMapper();
 
-    public AzureOpenAiProvider(WebClient.Builder webClientBuilder,
-                               @Value("${llm.azure.api-key}") String apiKey,
-                               @Value("${llm.azure.endpoint}") String endpoint,
-                               @Value("${llm.azure.deployment}") String deployment,
-                               @Value("${llm.azure.api-version}") String apiVersion) {
+    public AzureOpenAiProvider(
+            WebClient.Builder webClientBuilder,
+            @Value("${llm.azure.api-key}") String apiKey,
+            @Value("${llm.azure.endpoint}") String endpoint,
+            @Value("${llm.azure.deployment}") String deployment,
+            @Value("${llm.azure.api-version}") String apiVersion) {
         this.apiKey = apiKey;
         this.endpoint = endpoint;
         this.deployment = deployment;
@@ -40,7 +39,8 @@ public class AzureOpenAiProvider implements LlmProvider {
     }
 
     @Override
-    public Mono<String> generateChat(String conversationId, String userMessage, Map<String, Object> options) {
+    public Mono<String> generateChat(
+            String conversationId, String userMessage, Map<String, Object> options) {
         return callAzure(userMessage, options);
     }
 
@@ -48,17 +48,21 @@ public class AzureOpenAiProvider implements LlmProvider {
         Integer maxTokens = (Integer) options.getOrDefault("maxTokens", 500);
         Double temperature = (Double) options.getOrDefault("temperature", 0.7);
 
-        return webClient.post()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/openai/deployments/{deployment}/chat/completions")
-                        .queryParam("api-version", apiVersion)
-                        .build(deployment))
+        return webClient
+                .post()
+                .uri(
+                        uriBuilder ->
+                                uriBuilder
+                                        .path("/openai/deployments/{deployment}/chat/completions")
+                                        .queryParam("api-version", apiVersion)
+                                        .build(deployment))
                 .header("api-key", apiKey)
-                .bodyValue(Map.of(
-                        "messages", new Object[]{Map.of("role", "user", "content", prompt)},
-                        "max_tokens", maxTokens,
-                        "temperature", temperature
-                ))
+                .bodyValue(
+                        Map.of(
+                                "messages",
+                                        new Object[] {Map.of("role", "user", "content", prompt)},
+                                "max_tokens", maxTokens,
+                                "temperature", temperature))
                 .retrieve()
                 .bodyToMono(String.class)
                 .map(this::extractContent)

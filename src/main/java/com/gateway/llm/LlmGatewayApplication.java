@@ -11,5 +11,4 @@ public class LlmGatewayApplication {
     static void main(String[] args) {
         SpringApplication.run(LlmGatewayApplication.class, args);
     }
-
 }

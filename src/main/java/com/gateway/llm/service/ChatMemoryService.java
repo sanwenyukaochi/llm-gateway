@@ -1,13 +1,12 @@
 package com.gateway.llm.service;
 
-import org.springframework.stereotype.Service;
-import reactor.core.publisher.Mono;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
 
 @Service
 public class ChatMemoryService {
@@ -25,20 +24,25 @@ public class ChatMemoryService {
     }
 
     public Mono<Void> addMessage(String conversationId, String role, String content) {
-        conversations.computeIfAbsent(conversationId, k -> new ArrayList<>())
+        conversations
+                .computeIfAbsent(conversationId, k -> new ArrayList<>())
                 .add(Map.of("role", role, "content", content));
         return Mono.empty();
     }
 
     public Mono<String> buildContextPrompt(String conversationId, String newUserMessage) {
         return getHistory(conversationId)
-                .map(history -> {
-                    StringBuilder sb = new StringBuilder();
-                    for (Map<String, String> msg : history) {
-                        sb.append(msg.get("role")).append(": ").append(msg.get("content")).append("\n");
-                    }
-                    sb.append("user: ").append(newUserMessage);
-                    return sb.toString();
-                });
+                .map(
+                        history -> {
+                            StringBuilder sb = new StringBuilder();
+                            for (Map<String, String> msg : history) {
+                                sb.append(msg.get("role"))
+                                        .append(": ")
+                                        .append(msg.get("content"))
+                                        .append("\n");
+                            }
+                            sb.append("user: ").append(newUserMessage);
+                            return sb.toString();
+                        });
     }
 }

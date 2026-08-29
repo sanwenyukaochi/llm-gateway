@@ -9,14 +9,13 @@ import com.gateway.llm.provider.LlmProvider;
 import com.gateway.llm.provider.LlmProviderFactory;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
-
-import java.util.HashMap;
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -35,8 +34,7 @@ public class LlmGatewayService {
         options.put("maxTokens", request.getMaxTokens());
         options.put("temperature", request.getTemperature());
 
-        return provider.generateText(request.getPrompt(), options)
-                .map(GenerateResponse::new);
+        return provider.generateText(request.getPrompt(), options).map(GenerateResponse::new);
     }
 
     @Retry(name = "llm-gateway")
@@ -45,22 +43,37 @@ public class LlmGatewayService {
         LlmProvider provider = providerFactory.getProvider(request.getModel());
         String convId = request.getConversationId();
 
-        Mono<String> convIdMono = (convId == null || convId.isBlank())
-                ? chatMemoryService.createConversation()
-                : Mono.just(convId);
+        Mono<String> convIdMono =
+                (convId == null || convId.isBlank())
+                        ? chatMemoryService.createConversation()
+                        : Mono.just(convId);
 
-        return convIdMono.flatMap(cid ->
-                chatMemoryService.addMessage(cid, "user", request.getMessage())
-                        .then(chatMemoryService.buildContextPrompt(cid, request.getMessage()))
-                        .flatMap(contextPrompt -> {
-                            Map<String, Object> options = new HashMap<>();
-                            options.put("maxTokens", 500);
-                            options.put("temperature", 0.7);
-                            return provider.generateChat(cid, contextPrompt, options);
-                        })
-                        .flatMap(response -> chatMemoryService.addMessage(convIdMono.block(), "assistant", response)
-                                .thenReturn(new ChatResponse(convIdMono.block(), response)))
-        );
+        return convIdMono.flatMap(
+                cid ->
+                        chatMemoryService
+                                .addMessage(cid, "user", request.getMessage())
+                                .then(
+                                        chatMemoryService.buildContextPrompt(
+                                                cid, request.getMessage()))
+                                .flatMap(
+                                        contextPrompt -> {
+                                            Map<String, Object> options = new HashMap<>();
+                                            options.put("maxTokens", 500);
+                                            options.put("temperature", 0.7);
+                                            return provider.generateChat(
+                                                    cid, contextPrompt, options);
+                                        })
+                                .flatMap(
+                                        response ->
+                                                chatMemoryService
+                                                        .addMessage(
+                                                                convIdMono.block(),
+                                                                "assistant",
+                                                                response)
+                                                        .thenReturn(
+                                                                new ChatResponse(
+                                                                        convIdMono.block(),
+                                                                        response))));
     }
 
     @Cacheable(value = "llmResponses", key = "#request.prompt")
