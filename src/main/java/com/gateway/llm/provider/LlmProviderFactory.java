@@ -1,29 +1,30 @@
 package com.gateway.llm.provider;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 public class LlmProviderFactory {
 
     @Value("${llm.provider}")
     private String activeProvider;
 
-    @Autowired
-    private OpenAiProvider openAiProvider;
+    private final OpenAiProvider openAiProvider;
 
-    @Autowired
-    private AzureOpenAiProvider azureOpenAiProvider;
+    private final AzureOpenAiProvider azureOpenAiProvider;
 
-    @Autowired
-    private HuggingFaceProvider huggingFaceProvider;
+    private final HuggingFaceProvider huggingFaceProvider;
+
+    private final DeepSeekProvider deepSeekProvider;
 
     public LlmProvider getProvider() {
         return switch (activeProvider.toLowerCase()) {
             case "openai" -> openAiProvider;
             case "azure" -> azureOpenAiProvider;
             case "huggingface" -> huggingFaceProvider;
+            case "deepseek" -> deepSeekProvider;
             default -> throw new IllegalArgumentException("Unsupported provider: " + activeProvider);
         };
     }
