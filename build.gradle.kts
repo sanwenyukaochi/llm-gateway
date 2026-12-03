@@ -7,6 +7,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
     id("com.diffplug.spotless") version "8.12.0"
     kotlin("jvm") version "2.5.0"
+    kotlin("plugin.spring") version "2.5.0"
 }
 
 group = "com.gateway.llm"
@@ -140,6 +141,7 @@ dependencies {
     // testImplementation("io.projectreactor:reactor-test")
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(kotlin("test"))
 }
 
 tasks.withType<Test> {
