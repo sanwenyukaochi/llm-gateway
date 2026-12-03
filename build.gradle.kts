@@ -42,7 +42,6 @@ allprojects {
                     .reflowLongStrings(false)
                     .formatJavadoc(true)
                     .reorderImports(true)
-                    .groupArtifact(GoogleJavaFormatStep.defaultGroupArtifact())
                 importOrder()
                 removeUnusedImports()
                 formatAnnotations()
@@ -53,18 +52,6 @@ allprojects {
 
             yaml {
                 target("**/*.yaml")
-                prettier()
-                    .config(
-                        mapOf(
-                            "parser" to "yaml",
-                            "tabWidth" to 2,
-                            "useTabs" to false,
-                            "printWidth" to 120,
-                            "proseWrap" to "preserve",
-                            "singleQuote" to false,
-                            "bracketSpacing" to true,
-                        ),
-                    )
                 trimTrailingWhitespace()
                 endWithNewline()
                 toggleOffOn()
@@ -105,6 +92,7 @@ allprojects {
 
             json {
                 target("**/*.json")
+                targetExclude("**/.devcontainer/devcontainer.json")
                 gson()
                     .indentWithSpaces(4)
                     .sortByKeys()
