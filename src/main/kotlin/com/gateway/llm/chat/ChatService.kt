@@ -2,6 +2,7 @@ package com.gateway.llm.chat
 
 import com.gateway.llm.chat.model.ChatRequest
 import com.gateway.llm.chat.model.ChatResponse
+import com.gateway.llm.config.GatewayProperties
 import com.gateway.llm.provider.ChatProvider
 import org.springframework.stereotype.Service
 

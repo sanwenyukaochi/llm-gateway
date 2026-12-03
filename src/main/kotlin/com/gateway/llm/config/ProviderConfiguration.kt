@@ -13,5 +13,6 @@ class ProviderConfiguration {
     fun chatProvider(
         transport: HttpTransport,
         mapper: OpenAiChatMapper,
-    ): ChatProvider = OpenAiCompatibleProvider(transport, mapper)
+        properties: GatewayProperties,
+    ): ChatProvider = OpenAiCompatibleProvider(transport, mapper, properties.requestTimeout)
 }
