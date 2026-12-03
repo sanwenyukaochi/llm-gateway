@@ -7,8 +7,10 @@ import java.net.http.HttpClient
 @Configuration
 class HttpClientConfiguration {
     @Bean(destroyMethod = "close")
-    fun httpClient(): HttpClient = HttpClient.newBuilder()
-        .connectTimeout()
-        .followRedirects(HttpClient.Redirect.NEVER)
-        .build()
+    fun httpClient(properties: GatewayProperties): HttpClient =
+        HttpClient
+            .newBuilder()
+            .connectTimeout(properties.connectTimeout)
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build()
 }

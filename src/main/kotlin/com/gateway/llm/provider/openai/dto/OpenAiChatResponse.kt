@@ -6,14 +6,14 @@ import com.fasterxml.jackson.annotation.JsonProperty
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class OpenAiChatResponse(
     val id: String,
-    val created: Long,
+    @param:JsonProperty(required = true) val created: Long,
     val model: String,
-    val choices: List<Choice>,
+    val choices: List<Choice?>,
     val usage: Usage? = null,
 ) {
     @JsonIgnoreProperties(ignoreUnknown = true)
     data class Choice(
-        val index: Int,
+        @param:JsonProperty(required = true) val index: Int,
         val message: Message,
         @param:JsonProperty("finish_reason") val finishReason: String? = null,
     )
