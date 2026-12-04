@@ -1,9 +1,0 @@
-{
-    "messages": [
-        {
-            "content": "用一句话介绍 Kotlin。",
-            "role": "user"
-        }
-    ],
-    "model": "my-chat"
-}
